@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/mzglinski/kodus-helm-chart/compare/v0.4.12...v0.5.0) (2026-12-01)
+
+
+### Features
+
+* support Kodus 2.2.13 (Postgres direct connection, BYOK private hosts) ([#117](https://github.com/mzglinski/kodus-helm-chart/issues/117)) ([07f9984](https://github.com/mzglinski/kodus-helm-chart/commit/07f998487d06a8d58ec87436683b1566a41ee635))
+
 ## [0.4.12](https://github.com/mzglinski/kodus-helm-chart/compare/v0.4.11...v0.4.12) (2026-11-23)
 
 
