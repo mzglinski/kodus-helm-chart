@@ -25,6 +25,10 @@
 - name: API_TRUST_JSON_SCHEMA_BASE_URLS
   value: {{ .Values.llm.trustJsonSchemaBaseUrls | quote }}
 {{- end }}
+{{- if .Values.llm.allowedPrivateHosts }}
+- name: API_ALLOWED_PRIVATE_HOSTS
+  value: {{ .Values.llm.allowedPrivateHosts | quote }}
+{{- end }}
 - name: API_GOOGLE_AI_PROVIDER
   value: {{ .Values.llm.google.provider | quote }}
 - name: API_VERTEX_AI_LOCATION

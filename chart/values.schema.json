@@ -74,7 +74,22 @@
         "database": { "type": "string" },
         "username": { "type": "string" },
         "existingSecret": { "type": "string" },
-        "passwordKey": { "type": "string" }
+        "passwordKey": { "type": "string" },
+        "directHost": { "type": "string" },
+        "directPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "directUri": { "type": "string" },
+        "statementTimeoutMs": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "string", "pattern": "^[0-9]*$" }
+          ]
+        },
+        "idleInTransactionTimeoutMs": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "string", "pattern": "^[0-9]*$" }
+          ]
+        }
       }
     },
     "externalMongodb": {

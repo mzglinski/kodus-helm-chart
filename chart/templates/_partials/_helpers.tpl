@@ -199,6 +199,37 @@ secretKeyRef:
 {{- end -}}
 {{- end -}}
 
+{{/*
+Direct PostgreSQL connection and session timeouts. When host/port or uri point
+at a pooler, Kodus runs migrations and its LISTEN connection on the direct
+connection, because neither works through a transaction-mode pooler. The
+timeouts are sent in the startup packet; 0 tells Kodus not to send one.
+*/}}
+{{- define "kodus.pgDirectEnv" -}}
+{{- $pg := .Values.externalPostgresql -}}
+{{- if $pg.directUri }}
+- name: DATABASE_DIRECT_URL
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "kodus.secretName" . }}
+      key: pg-direct-uri
+{{- end }}
+{{- if $pg.directHost }}
+- name: API_PG_DB_DIRECT_HOST
+  value: {{ $pg.directHost | quote }}
+- name: API_PG_DB_DIRECT_PORT
+  value: {{ $pg.directPort | default 5432 | quote }}
+{{- end }}
+{{- if ne (toString $pg.statementTimeoutMs) "" }}
+- name: DB_STATEMENT_TIMEOUT_MS
+  value: {{ $pg.statementTimeoutMs | quote }}
+{{- end }}
+{{- if ne (toString $pg.idleInTransactionTimeoutMs) "" }}
+- name: DB_IDLE_IN_TRANSACTION_TIMEOUT_MS
+  value: {{ $pg.idleInTransactionTimeoutMs | quote }}
+{{- end }}
+{{- end -}}
+
 {{- define "kodus.mongoPasswordSecretRef" -}}
 {{- if .Values.externalMongodb.existingSecret -}}
 secretKeyRef:
@@ -291,6 +322,7 @@ secretKeyRef:
   valueFrom:
     {{- include "kodus.pgPasswordSecretRef" . | nindent 4 }}
 {{- end }}
+{{- include "kodus.pgDirectEnv" . }}
 {{- if .Values.externalMongodb.uri }}
 - name: API_MG_DB_URI
   valueFrom:

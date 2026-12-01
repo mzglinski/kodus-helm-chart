@@ -80,6 +80,9 @@ jobs:
       - name: Verify extra env wiring
         run: bash chart/ci/verify-extra-env.sh
 
+      - name: Verify Postgres direct connection wiring
+        run: bash chart/ci/verify-postgres-direct.sh
+
   install-test:
     name: Install test
     runs-on: ubuntu-latest

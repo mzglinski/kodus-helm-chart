@@ -5,7 +5,20 @@
 
 External PostgreSQL (with pgvector), MongoDB 8.x, and RabbitMQ (with `rabbitmq_delayed_message_exchange` plugin) are required.
 
-When connecting through **PgBouncer** (recommended for CNPG or other pooled Postgres), use **session** pooling — Kodus relies on session-scoped advisory locks (`pg_try_advisory_lock`). Transaction pooling breaks unlock and can block re-reviews. Configure PgBouncer to ignore startup parameters Kodus sends on connect: `statement_timeout` and `idle_in_transaction_session_timeout` (CNPG: `pgbouncer.parameters.ignore_startup_parameters`). See [kodus-deployment pooler.yaml](https://github.com/mzglinski/kodus-deployment/blob/main/terraform/modules/operators/postgresql/pooler.yaml) for a production reference.
+### PostgreSQL behind PgBouncer
+
+Kodus sends `statement_timeout` and `idle_in_transaction_session_timeout` when it connects. PgBouncer refuses unknown startup parameters, so list both in `track_extra_parameters` or `ignore_startup_parameters` (CNPG: `pgbouncer.parameters`). If the pooler cannot be configured, set `externalPostgresql.statementTimeoutMs` and `externalPostgresql.idleInTransactionTimeoutMs` to `0` and Kodus stops sending them.
+
+How the pool mode is chosen depends on whether Kodus has a direct connection:
+
+- **No direct connection** (default): everything, including migrations and the LISTEN connection between api and worker, goes through `externalPostgresql.host`/`uri`. Use **session** pooling. Kodus then holds session-scoped advisory locks (`pg_try_advisory_lock`); transaction pooling breaks unlock and can block re-reviews. See [kodus-deployment pooler.yaml](https://github.com/mzglinski/kodus-deployment/blob/main/terraform/modules/operators/postgresql/pooler.yaml) for a production reference.
+- **Direct connection** (`externalPostgresql.directHost`, or `directUri` when the pooler exposes the database under another name, user, or TLS setting): queries go through the pooler, while migrations and LISTEN go to PostgreSQL itself, and locks are kept in table rows. **Transaction** pooling works. `directPort` defaults to 5432, not to `port`. With CNPG, point `host` at the Pooler service and `directHost` at `<cluster>-rw`.
+
+Pods with and without a direct connection do not see each other's locks. Scale api, worker, worker-analytics, webhooks, and the cron runners to 0 before the upgrade that adds or removes `directHost`/`directUri`, then scale them back. Reference: [PostgreSQL behind a connection pooler](https://docs.kodus.io/how_to_deploy/en/deploy_kodus/postgres_pooler).
+
+### BYOK endpoints on private networks
+
+Kodus refuses a BYOK base URL set in the web app when it resolves to a private, loopback, or reserved address. List in-cluster or internal LLM gateways in `llm.allowedPrivateHosts`. The env-mode endpoint (`llm.baseUrl`, `llm.openaiForceBaseUrl`) is operator configuration and is not checked.
 
 ## Resources
 
@@ -15,7 +28,7 @@ The chart does not ship CPU/memory requests or limits — set `<component>.resou
 
 Set `secrets.existingSecret` to a pre-provisioned Secret for production. When empty, a **pre-install/pre-upgrade** hook generates installer-compatible secrets (see [kodus-installer `schema-vars.sh`](https://github.com/kodustech/kodus-installer/blob/main/scripts/schema-vars.sh)), preserves existing keys on upgrade via `lookup`, and keeps the Secret across releases (`helm.sh/resource-policy: keep`). With `helm template` or Argo CD dry-run, `lookup` returns empty and the hook manifest shows freshly generated values.
 
-Database **URI mode** (`externalPostgresql.uri`, `externalMongodb.uri`, `externalRabbitmq.uri`) stores connection strings in the app Secret (`pg-uri`, `mongo-uri`, `rabbitmq-uri`) and wires pods via `secretKeyRef`. When `secrets.existingSecret` is set, add those keys to your Secret manually. RabbitMQ credentials can alternatively live in `externalRabbitmq.existingSecret` (`usernameKey` / `passwordKey`); the hook builds `rabbitmq-uri`.
+Database **URI mode** (`externalPostgresql.uri`, `externalPostgresql.directUri`, `externalMongodb.uri`, `externalRabbitmq.uri`) stores connection strings in the app Secret (`pg-uri`, `pg-direct-uri`, `mongo-uri`, `rabbitmq-uri`) and wires pods via `secretKeyRef`. When `secrets.existingSecret` is set, add those keys to your Secret manually. RabbitMQ credentials can alternatively live in `externalRabbitmq.existingSecret` (`usernameKey` / `passwordKey`); the hook builds `rabbitmq-uri`.
 
 `externalPostgresql.uri` is incompatible with `jobs.migrations` and analytics workers: the analytics warehouse has no URL env var and requires discrete `API_PG_DB_*` fields — use host/port/username/database instead.
 
