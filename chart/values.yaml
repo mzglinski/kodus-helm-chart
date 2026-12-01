@@ -426,7 +426,7 @@ externalPostgresql:
   username: kodus
   existingSecret: ""
   passwordKey: password
-  # -- PostgreSQL itself (the primary) when host/port or uri point at a connection pooler (API_PG_DB_DIRECT_HOST). Kodus runs migrations and the LISTEN connection between api and worker on it, because neither works through a transaction-mode pooler, and keeps its locks in table rows instead of session advisory locks. Reuses the pooled username, password, and database. Empty sends everything through host/port or uri.
+  # -- PostgreSQL itself (the primary) when host/port or uri point at a connection pooler (API_PG_DB_DIRECT_HOST). Kodus runs migrations and the LISTEN connection between api and worker on it, because neither works through a transaction-mode pooler, and keeps its locks in table rows instead of session advisory locks. Reuses the pooled username, password, and database. mcp-manager, which has no direct-connection setting and runs its migrations at boot, connects to directHost/directPort instead of host/port. Empty sends everything through host/port or uri.
   directHost: ""
   # -- Port of directHost (API_PG_DB_DIRECT_PORT). It does not follow port, which is usually the pooler's.
   directPort: 5432

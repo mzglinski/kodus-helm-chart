@@ -40,6 +40,7 @@ new_vars=(
 
 # Defaults: nothing new is emitted, so the app keeps its own defaults.
 manifest="$(render --set workerAnalytics.enabled=true)"
+assert_values Deployment kodus-mcp-manager exact API_PG_DB_HOST "value:postgres-pooler-rw" "${manifest}"
 for spec in "${pg_workloads[@]}" "Deployment kodus-mcp-manager exact"; do
   # shellcheck disable=SC2086
   set -- ${spec}
@@ -74,10 +75,12 @@ for spec in "${llm_workloads[@]}"; do
 done
 assert_absent Deployment kodus-webhooks exact API_ALLOWED_PRIVATE_HOSTS "${manifest}"
 
-# mcp-manager has its own Postgres wiring and does not read the direct connection.
+# mcp-manager reads no direct-connection setting: it gets the direct host as its only host.
 for var in "${new_vars[@]}"; do
   assert_absent Deployment kodus-mcp-manager exact "${var}" "${manifest}"
 done
+assert_values Deployment kodus-mcp-manager exact API_PG_DB_HOST "value:postgres-rw" "${manifest}"
+assert_values Deployment kodus-mcp-manager exact API_PG_DB_PORT "value:5432" "${manifest}"
 
 if ! printf '%s\n' "${manifest}" | grep -q '^  pg-direct-uri: "postgres://kodus:pw@postgres-rw:5432/kodus_db"$'; then
   echo "app Secret: expected pg-direct-uri from externalPostgresql.directUri" >&2
@@ -88,6 +91,10 @@ fi
 manifest="$(render --set externalPostgresql.port=6432 --set externalPostgresql.directHost=postgres-rw)"
 assert_values Deployment kodus-api exact API_PG_DB_PORT "value:6432" "${manifest}"
 assert_values Deployment kodus-api exact API_PG_DB_DIRECT_PORT "value:5432" "${manifest}"
+assert_values Deployment kodus-mcp-manager exact API_PG_DB_HOST "value:postgres-rw" "${manifest}"
+assert_values Deployment kodus-mcp-manager exact API_PG_DB_PORT "value:5432" "${manifest}"
+manifest="$(render --set externalPostgresql.port=6432)"
+assert_values Deployment kodus-mcp-manager exact API_PG_DB_PORT "value:6432" "${manifest}"
 
 for bad in "externalPostgresql.statementTimeoutMs=30s" "externalPostgresql.directPort=0"; do
   if render --set "${bad}" >/dev/null 2>&1; then
