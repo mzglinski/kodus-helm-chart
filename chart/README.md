@@ -6,7 +6,20 @@ Helm chart for self-hosted Kodus AI (stateless components only)
 
 External PostgreSQL (with pgvector), MongoDB 8.x, and RabbitMQ (with `rabbitmq_delayed_message_exchange` plugin) are required.
 
-When connecting through **PgBouncer** (recommended for CNPG or other pooled Postgres), use **session** pooling — Kodus relies on session-scoped advisory locks (`pg_try_advisory_lock`). Transaction pooling breaks unlock and can block re-reviews. Configure PgBouncer to ignore startup parameters Kodus sends on connect: `statement_timeout` and `idle_in_transaction_session_timeout` (CNPG: `pgbouncer.parameters.ignore_startup_parameters`). See [kodus-deployment pooler.yaml](https://github.com/mzglinski/kodus-deployment/blob/main/terraform/modules/operators/postgresql/pooler.yaml) for a production reference.
+### PostgreSQL behind PgBouncer
+
+Kodus sends `statement_timeout` and `idle_in_transaction_session_timeout` when it connects. PgBouncer refuses unknown startup parameters, so list both in `track_extra_parameters` or `ignore_startup_parameters` (CNPG: `pgbouncer.parameters`). If the pooler cannot be configured, set `externalPostgresql.statementTimeoutMs` and `externalPostgresql.idleInTransactionTimeoutMs` to `0` and Kodus stops sending them.
+
+How the pool mode is chosen depends on whether Kodus has a direct connection:
+
+- **No direct connection** (default): everything, including migrations and the LISTEN connection between api and worker, goes through `externalPostgresql.host`/`uri`. Use **session** pooling. Kodus then holds session-scoped advisory locks (`pg_try_advisory_lock`); transaction pooling breaks unlock and can block re-reviews. See [kodus-deployment pooler.yaml](https://github.com/mzglinski/kodus-deployment/blob/main/terraform/modules/operators/postgresql/pooler.yaml) for a production reference.
+- **Direct connection** (`externalPostgresql.directHost`, or `directUri` when the pooler exposes the database under another name, user, or TLS setting): queries go through the pooler, while migrations and LISTEN go to PostgreSQL itself, and locks are kept in table rows. **Transaction** pooling works. `directPort` defaults to 5432, not to `port`. With CNPG, point `host` at the Pooler service and `directHost` at `<cluster>-rw`.
+
+Pods with and without a direct connection do not see each other's locks. Scale api, worker, worker-analytics, webhooks, and the cron runners to 0 before the upgrade that adds or removes `directHost`/`directUri`, then scale them back. Reference: [PostgreSQL behind a connection pooler](https://docs.kodus.io/how_to_deploy/en/deploy_kodus/postgres_pooler).
+
+### BYOK endpoints on private networks
+
+Kodus refuses a BYOK base URL set in the web app when it resolves to a private, loopback, or reserved address. List in-cluster or internal LLM gateways in `llm.allowedPrivateHosts`. The env-mode endpoint (`llm.baseUrl`, `llm.openaiForceBaseUrl`) is operator configuration and is not checked.
 
 ## Resources
 
@@ -16,7 +29,7 @@ The chart does not ship CPU/memory requests or limits — set `<component>.resou
 
 Set `secrets.existingSecret` to a pre-provisioned Secret for production. When empty, a **pre-install/pre-upgrade** hook generates installer-compatible secrets (see [kodus-installer `schema-vars.sh`](https://github.com/kodustech/kodus-installer/blob/main/scripts/schema-vars.sh)), preserves existing keys on upgrade via `lookup`, and keeps the Secret across releases (`helm.sh/resource-policy: keep`). With `helm template` or Argo CD dry-run, `lookup` returns empty and the hook manifest shows freshly generated values.
 
-Database **URI mode** (`externalPostgresql.uri`, `externalMongodb.uri`, `externalRabbitmq.uri`) stores connection strings in the app Secret (`pg-uri`, `mongo-uri`, `rabbitmq-uri`) and wires pods via `secretKeyRef`. When `secrets.existingSecret` is set, add those keys to your Secret manually. RabbitMQ credentials can alternatively live in `externalRabbitmq.existingSecret` (`usernameKey` / `passwordKey`); the hook builds `rabbitmq-uri`.
+Database **URI mode** (`externalPostgresql.uri`, `externalPostgresql.directUri`, `externalMongodb.uri`, `externalRabbitmq.uri`) stores connection strings in the app Secret (`pg-uri`, `pg-direct-uri`, `mongo-uri`, `rabbitmq-uri`) and wires pods via `secretKeyRef`. When `secrets.existingSecret` is set, add those keys to your Secret manually. RabbitMQ credentials can alternatively live in `externalRabbitmq.existingSecret` (`usernameKey` / `passwordKey`); the hook builds `rabbitmq-uri`.
 
 `externalPostgresql.uri` is incompatible with `jobs.migrations` and analytics workers: the analytics warehouse has no URL env var and requires discrete `API_PG_DB_*` fields — use host/port/username/database instead.
 
@@ -193,10 +206,15 @@ API ingress paths are gated on `api.enabled` and `webhooks.enabled` so disabled 
 | externalMongodb.uri | string | `""` |  |
 | externalMongodb.username | string | `"kodus"` |  |
 | externalPostgresql.database | string | `"kodus_db"` |  |
+| externalPostgresql.directHost | string | `""` | PostgreSQL itself (the primary) when host/port or uri point at a connection pooler (API_PG_DB_DIRECT_HOST). Kodus runs migrations and the LISTEN connection between api and worker on it, because neither works through a transaction-mode pooler, and keeps its locks in table rows instead of session advisory locks. Reuses the pooled username, password, and database. Empty sends everything through host/port or uri. |
+| externalPostgresql.directPort | int | `5432` | Port of directHost (API_PG_DB_DIRECT_PORT). It does not follow port, which is usually the pooler's. |
+| externalPostgresql.directUri | string | `""` | Full direct connection string (DATABASE_DIRECT_URL), stored as pg-direct-uri in the app Secret. Use it instead of directHost when the pooler exposes the database under another name or user, or TLS differs between the pooler and PostgreSQL. Wins over directHost. |
 | externalPostgresql.existingSecret | string | `""` |  |
 | externalPostgresql.host | string | `""` |  |
+| externalPostgresql.idleInTransactionTimeoutMs | string | `""` | idle_in_transaction_session_timeout in milliseconds that Kodus sends when it connects (DB_IDLE_IN_TRANSACTION_TIMEOUT_MS). Empty uses the app default of 60000. 0 stops sending it. |
 | externalPostgresql.passwordKey | string | `"password"` |  |
 | externalPostgresql.port | int | `5432` |  |
+| externalPostgresql.statementTimeoutMs | string | `""` | statement_timeout in milliseconds that Kodus sends when it connects (DB_STATEMENT_TIMEOUT_MS). Empty uses the app default of 30000. 0 stops sending it, for a pooler that cannot track or ignore the parameter. |
 | externalPostgresql.uri | string | `""` |  |
 | externalPostgresql.username | string | `"kodus"` |  |
 | externalRabbitmq.existingSecret | string | `""` |  |
@@ -275,6 +293,7 @@ API ingress paths are gated on `api.enabled` and `webhooks.enabled` so disabled 
 | langfuse.enabled | bool | `false` | Set LANGFUSE_TRACING=true when enabled (app also requires public + secret keys). |
 | langfuse.environment | string | `""` | Trace environment label. When empty, the app falls back to API_NODE_ENV / development. |
 | langfuse.publicKey | string | `""` | Langfuse project public key (pk-…). Not a Secret; pair with secrets.keys.langfuseSecretKey. |
+| llm.allowedPrivateHosts | string | `""` | Private hosts a BYOK base URL set in the web app may reach (API_ALLOWED_PRIVATE_HOSTS). Kodus refuses BYOK endpoints that resolve to private, loopback, or reserved addresses unless they are listed here. Comma-separated host names or IPs with an optional port (`llm.internal:4000`, `10.0.0.5`, `[fd00::5]:8080`) or CIDR ranges (`10.0.0.0/8`). A listed host may also use http. Link-local and cloud metadata addresses stay refused. The env-mode endpoint (baseUrl, openaiForceBaseUrl) is not checked. |
 | llm.baseUrl | string | `""` | Endpoint for API_LLM_PROVIDER (API_LLM_BASE_URL). openai_compatible and anthropic_compatible need one. Empty falls back to openaiForceBaseUrl for openai and openai_compatible. |
 | llm.cerebras.baseUrl | string | `"https://api.cerebras.ai/v1"` |  |
 | llm.google.provider | string | `"gemini"` | Google AI provider (API_GOOGLE_AI_PROVIDER): gemini (AI Studio) or vertex (Vertex AI). |

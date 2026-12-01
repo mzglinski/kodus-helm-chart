@@ -206,6 +206,8 @@ llm:
   temperatureOverride: ""
   # -- Comma-separated base URL substrings trusted for native json_schema output on OpenAI-compatible BYOK providers (API_TRUST_JSON_SCHEMA_BASE_URLS). Leave empty unless the proxy accepts json_schema.
   trustJsonSchemaBaseUrls: ""
+  # -- Private hosts a BYOK base URL set in the web app may reach (API_ALLOWED_PRIVATE_HOSTS). Kodus refuses BYOK endpoints that resolve to private, loopback, or reserved addresses unless they are listed here. Comma-separated host names or IPs with an optional port (`llm.internal:4000`, `10.0.0.5`, `[fd00::5]:8080`) or CIDR ranges (`10.0.0.0/8`). A listed host may also use http. Link-local and cloud metadata addresses stay refused. The env-mode endpoint (baseUrl, openaiForceBaseUrl) is not checked.
+  allowedPrivateHosts: ""
   google:
     # -- Google AI provider (API_GOOGLE_AI_PROVIDER): gemini (AI Studio) or vertex (Vertex AI).
     provider: gemini
@@ -424,6 +426,16 @@ externalPostgresql:
   username: kodus
   existingSecret: ""
   passwordKey: password
+  # -- PostgreSQL itself (the primary) when host/port or uri point at a connection pooler (API_PG_DB_DIRECT_HOST). Kodus runs migrations and the LISTEN connection between api and worker on it, because neither works through a transaction-mode pooler, and keeps its locks in table rows instead of session advisory locks. Reuses the pooled username, password, and database. Empty sends everything through host/port or uri.
+  directHost: ""
+  # -- Port of directHost (API_PG_DB_DIRECT_PORT). It does not follow port, which is usually the pooler's.
+  directPort: 5432
+  # -- Full direct connection string (DATABASE_DIRECT_URL), stored as pg-direct-uri in the app Secret. Use it instead of directHost when the pooler exposes the database under another name or user, or TLS differs between the pooler and PostgreSQL. Wins over directHost.
+  directUri: ""
+  # -- statement_timeout in milliseconds that Kodus sends when it connects (DB_STATEMENT_TIMEOUT_MS). Empty uses the app default of 30000. 0 stops sending it, for a pooler that cannot track or ignore the parameter.
+  statementTimeoutMs: ""
+  # -- idle_in_transaction_session_timeout in milliseconds that Kodus sends when it connects (DB_IDLE_IN_TRANSACTION_TIMEOUT_MS). Empty uses the app default of 60000. 0 stops sending it.
+  idleInTransactionTimeoutMs: ""
 
 externalMongodb:
   # Alternative to discrete host/port fields — stored as mongo-uri in the app Secret.
