@@ -65,14 +65,18 @@
       name: {{ include "kodus.secretName" . }}
       key: pg-uri
 {{- else }}
+{{- /* mcp-manager reads no direct-connection setting and runs its TypeORM
+       migrations at boot, which do not work through a transaction-mode
+       pooler. When directHost is set, it connects there instead of host. */}}
+{{- $pg := .Values.externalPostgresql }}
 - name: API_PG_DB_HOST
-  value: {{ .Values.externalPostgresql.host | quote }}
+  value: {{ $pg.directHost | default $pg.host | quote }}
 - name: API_PG_DB_PORT
-  value: {{ .Values.externalPostgresql.port | quote }}
+  value: {{ ternary ($pg.directPort | default 5432) $pg.port (not (empty $pg.directHost)) | quote }}
 - name: API_PG_DB_USERNAME
-  value: {{ .Values.externalPostgresql.username | quote }}
+  value: {{ $pg.username | quote }}
 - name: API_PG_DB_DATABASE
-  value: {{ .Values.externalPostgresql.database | quote }}
+  value: {{ $pg.database | quote }}
 - name: API_PG_DB_PASSWORD
   valueFrom:
     {{- include "kodus.pgPasswordSecretRef" . | nindent 4 }}
