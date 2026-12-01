@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/mzglinski/kodus-helm-chart/compare/v0.5.0...v0.5.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **chart:** connect mcp-manager to the direct Postgres host ([#119](https://github.com/mzglinski/kodus-helm-chart/issues/119)) ([75fa789](https://github.com/mzglinski/kodus-helm-chart/commit/75fa7890b8dc92904ff57f290fe8ebd6281b356e))
+
 ## [0.5.0](https://github.com/mzglinski/kodus-helm-chart/compare/v0.4.12...v0.5.0) (2026-12-01)
 
 
