@@ -1,7 +1,7 @@
 .PHONY: docs docs-check
 
 # renovate: datasource=github-releases depName=norwoodj/helm-docs
-HELM_DOCS_VERSION ?= 1.14.2
+HELM_DOCS_VERSION ?= 1.15.1
 HELM_DOCS ?= ./.bin/helm-docs
 
 docs:
