@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/mzglinski/kodus-helm-chart/compare/v0.5.1...v0.6.0) (2026-12-08)
+
+
+### Features
+
+* wire KODUS_LICENSE_KEY from the app Secret ([#122](https://github.com/mzglinski/kodus-helm-chart/issues/122)) ([04cb156](https://github.com/mzglinski/kodus-helm-chart/commit/04cb156ddc65de77db450c5b8f28cd815fc4d79b))
+
 ## [0.5.1](https://github.com/mzglinski/kodus-helm-chart/compare/v0.5.0...v0.5.1) (2026-12-01)
 
 
