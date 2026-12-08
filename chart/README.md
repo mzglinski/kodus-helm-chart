@@ -231,7 +231,7 @@ API ingress paths are gated on `api.enabled` and `webhooks.enabled` so disabled 
 | externalRabbitmq.usernameKey | string | `"username"` |  |
 | externalRabbitmq.vhost | string | `"kodus-ai"` |  |
 | fullnameOverride | string | `""` |  |
-| global.betaFeatures | bool | `false` | Opt in to beta-stage features (BETA_FEATURES). Leave false for generally-available features only. |
+| global.betaFeatures | bool | `false` | Opt in to beta-stage features (BETA_FEATURES) on the backend workloads and web. The web reads it to show beta settings. Leave false for generally-available features only. |
 | global.databaseDisableSsl | bool | `true` | Disable SSL on Postgres connections, including the analytics warehouse (API_DATABASE_DISABLE_SSL). Leave true for in-cluster Postgres without TLS. Set false when the server requires SSL. |
 | global.databaseEnv | string | `"production"` | Database environment selector (API_DATABASE_ENV). Affects SSL defaults. |
 | global.extraEnv | list | `[]` | Extra environment variables for every container. Each entry is a Kubernetes EnvVar (`name` plus `value`, or `name` plus `valueFrom`). Appended after chart-managed variables; a component `extraEnv` entry with the same name replaces these. |

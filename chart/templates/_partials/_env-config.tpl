@@ -51,6 +51,8 @@
 {{- define "kodus.webConfigEnv" -}}
 - name: WEB_NODE_ENV
   value: {{ .Values.config.web.nodeEnv | quote }}
+- name: BETA_FEATURES
+  value: {{ .Values.global.betaFeatures | quote }}
 - name: WEB_PORT
   value: {{ .Values.web.port | quote }}
 - name: WEB_PORT_API
