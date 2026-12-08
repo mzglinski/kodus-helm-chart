@@ -489,7 +489,7 @@ ingress:
 # On upgrade, existing keys are preserved via lookup; only missing keys are generated.
 # With helm template / Argo CD dry-run, lookup returns empty and hook output shows freshly generated values.
 # URI-mode database keys (pg-uri, mongo-uri, rabbitmq-uri) must live in this Secret when secrets.existingSecret is set.
-# LLM API keys and Langfuse secret key are never auto-generated — add them to the Secret before install (see README).
+# LLM API keys, the Langfuse secret key and the Kodus license key are never auto-generated — add them to the Secret before install (see README).
 secrets:
   existingSecret: ""
   keys:
@@ -515,6 +515,8 @@ secrets:
     # -- Secret key for API_EXA_KEY. When set, review agents can search external documentation. Without it they use repository context only.
     exaKey: exa-key
     langfuseSecretKey: langfuse-secret-key
+    # -- Secret key for KODUS_LICENSE_KEY, the self-hosted Enterprise license. Optional; a key saved on the Subscription page takes precedence.
+    kodusLicenseKey: kodus-license-key
     # -- Secret key for RESEND_API_KEY when email.provider is resend.
     resendApiKey: resend-api-key
     # -- Secret key for API_SMTP_PASS.

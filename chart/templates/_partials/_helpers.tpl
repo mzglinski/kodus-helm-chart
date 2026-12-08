@@ -272,6 +272,7 @@ secretKeyRef:
   value: {{ .Values.global.observabilityMongoEnabled | quote }}
 - name: RELEASE_VERSION
   value: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
+{{ include "kodus.optionalSecretEnv" (dict "root" . "name" "KODUS_LICENSE_KEY" "key" .Values.secrets.keys.kodusLicenseKey) }}
 {{- if .Values.externalPostgresql.uri }}
 - name: API_PG_DB_URL
   valueFrom:
