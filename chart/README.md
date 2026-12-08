@@ -83,6 +83,10 @@ Set `cronRunner.enabled: true` when `api` / `worker` / `webhooks` run with more 
 
 Opt-in LLM/review tracing via [Langfuse](https://langfuse.com). Set `langfuse.enabled: true`, `langfuse.publicKey`, and add `langfuse-secret-key` (or your `secrets.keys.langfuseSecretKey`) to the app Secret. Override `langfuse.baseUrl` for self-hosted Langfuse. Env is wired to api, worker, webhooks, worker-analytics, and cron runners — not web.
 
+## Enterprise license (optional)
+
+Add the license JWT to the app Secret under `kodus-license-key` (or your `secrets.keys.kodusLicenseKey`) to unlock self-hosted Enterprise features. The chart sets `KODUS_LICENSE_KEY` on every backend workload (api, worker, webhooks, worker-analytics, cron runners and hook jobs) as an optional `secretKeyRef`, so pods start without it. A license saved on the **Subscription** page takes precedence over the env var. Restart the pods after changing the key in the Secret.
+
 ## Ingress (nginx)
 
 When using the bundled nginx ingress class, default annotations raise proxy buffer sizes for NextAuth session cookies (`Set-Cookie` response headers can exceed nginx’s 4k default). Override `ingress.annotations` if your controller uses different keys.
@@ -338,6 +342,7 @@ API ingress paths are gated on `api.enabled` and `webhooks.enabled` so disabled 
 | secrets.keys.githubAppPrivateKey | string | `"github-app-private-key"` |  |
 | secrets.keys.googleAiApiKey | string | `"google-ai-api-key"` |  |
 | secrets.keys.groqApiKey | string | `"groq-api-key"` |  |
+| secrets.keys.kodusLicenseKey | string | `"kodus-license-key"` | Secret key for KODUS_LICENSE_KEY, the self-hosted Enterprise license. Optional; a key saved on the Subscription page takes precedence. |
 | secrets.keys.langfuseSecretKey | string | `"langfuse-secret-key"` |  |
 | secrets.keys.llmApiKey | string | `"llm-api-key"` | Secret key for API_LLM_API_KEY. Used when llm.provider is set. For google_vertex this is the base64 service-account JSON; leave it empty to use Application Default Credentials. anthropic_compatible has no other key. |
 | secrets.keys.mcpManagerComposioApiKey | string | `"mcp-manager-composio-api-key"` |  |
