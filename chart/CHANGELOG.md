@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/mzglinski/kodus-helm-chart/compare/v0.6.0...v0.6.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* pass BETA_FEATURES to web ([#125](https://github.com/mzglinski/kodus-helm-chart/issues/125)) ([1af070b](https://github.com/mzglinski/kodus-helm-chart/commit/1af070bed4627125e7ad988b6757d2db5f63aa30))
+
 ## [0.6.0](https://github.com/mzglinski/kodus-helm-chart/compare/v0.5.1...v0.6.0) (2026-12-08)
 
 
