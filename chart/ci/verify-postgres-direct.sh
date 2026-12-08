@@ -82,7 +82,7 @@ done
 assert_values Deployment kodus-mcp-manager exact API_PG_DB_HOST "value:postgres-rw" "${manifest}"
 assert_values Deployment kodus-mcp-manager exact API_PG_DB_PORT "value:5432" "${manifest}"
 
-if ! printf '%s\n' "${manifest}" | grep -q '^  pg-direct-uri: "postgres://kodus:pw@postgres-rw:5432/kodus_db"$'; then
+if ! grep -q '^  pg-direct-uri: "postgres://kodus:pw@postgres-rw:5432/kodus_db"$' <<<"${manifest}"; then
   echo "app Secret: expected pg-direct-uri from externalPostgresql.directUri" >&2
   exit 1
 fi
