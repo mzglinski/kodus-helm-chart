@@ -28,7 +28,7 @@ global:
   rabbitmqEnabled: true
   # -- Enable MCP integration (API_MCP_SERVER_ENABLED). When false, MCP code paths are skipped.
   mcpServerEnabled: false
-  # -- Opt in to beta-stage features (BETA_FEATURES). Leave false for generally-available features only.
+  # -- Opt in to beta-stage features (BETA_FEATURES) on the backend workloads and web. The web reads it to show beta settings. Leave false for generally-available features only.
   betaFeatures: false
   # -- Opt out of the daily anonymous heartbeat to telemetry.kodus.io (KODUS_TELEMETRY_DISABLED). The payload is aggregated counters and runtime metadata, not source code or identifiers.
   telemetryDisabled: true
