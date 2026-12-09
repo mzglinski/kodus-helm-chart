@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/mzglinski/kodus-helm-chart/compare/v0.6.1...v0.6.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* run analytics crons on the pod that owns them ([#127](https://github.com/mzglinski/kodus-helm-chart/issues/127)) ([e14ee7e](https://github.com/mzglinski/kodus-helm-chart/commit/e14ee7e8f8d5aeb22a148e2ecdbc1970f2bfda14))
+
 ## [0.6.1](https://github.com/mzglinski/kodus-helm-chart/compare/v0.6.0...v0.6.1) (2026-12-08)
 
 
