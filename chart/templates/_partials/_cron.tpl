@@ -83,11 +83,11 @@ true
 - name: ANALYTICS_INGESTION_CRON
   value: {{ include "kodus.cronSchedule" (dict "root" $root "enabled" $enabled "schedule" $root.Values.config.analytics.ingestionCron) | quote }}
 - name: ANALYTICS_INGESTION_DISABLED
-  value: {{ ternary $root.Values.config.analytics.ingestionDisabled true (not $enabled) | quote }}
+  value: {{ ternary $root.Values.config.analytics.ingestionDisabled true $enabled | quote }}
 - name: ANALYTICS_INGESTION_RUN_ON_BOOT
-  value: {{ ternary $root.Values.config.analytics.ingestionRunOnBoot false (not $enabled) | quote }}
+  value: {{ ternary $root.Values.config.analytics.ingestionRunOnBoot false $enabled | quote }}
 - name: ANALYTICS_CLASSIFIER_CRON
   value: {{ include "kodus.cronSchedule" (dict "root" $root "enabled" $enabled "schedule" $root.Values.config.analytics.classifierCron) | quote }}
 - name: ANALYTICS_CLASSIFIER_DISABLED
-  value: {{ ternary $root.Values.config.analytics.classifierDisabled true (not $enabled) | quote }}
+  value: {{ ternary $root.Values.config.analytics.classifierDisabled true $enabled | quote }}
 {{- end -}}
