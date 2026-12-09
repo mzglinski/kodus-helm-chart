@@ -5,6 +5,9 @@ if [ "${RUNNER_DEBUG:-0}" = "1" ]; then set -x; fi
 chart_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo_root="$(cd "${chart_dir}/.." && pwd)"
 
+# shellcheck source=chart/ci/env-assert.sh
+source "${chart_dir}/ci/env-assert.sh"
+
 render() {
   helm template kodus "${chart_dir}" -f "${chart_dir}/ci/lint.yaml" "$@"
 }
@@ -96,5 +99,47 @@ if ! has_deployment "kodus-cron-worker" "${full_manifest}"; then
   echo "expected kodus-cron-worker Deployment when cronRunner.worker.enabled=true" >&2
   exit 1
 fi
+
+assert_analytics_flags() {
+  local deployment="$1"
+  local ingestion_disabled="$2"
+  local run_on_boot="$3"
+  local classifier_disabled="$4"
+  local manifest="$5"
+  assert_values Deployment "${deployment}" exact ANALYTICS_INGESTION_DISABLED "value:${ingestion_disabled}" "${manifest}"
+  assert_values Deployment "${deployment}" exact ANALYTICS_INGESTION_RUN_ON_BOOT "value:${run_on_boot}" "${manifest}"
+  assert_values Deployment "${deployment}" exact ANALYTICS_CLASSIFIER_DISABLED "value:${classifier_disabled}" "${manifest}"
+}
+
+analytics_manifest="$(render -f - <<'EOF'
+workerAnalytics:
+  enabled: true
+EOF
+)"
+assert_analytics_flags "kodus-worker-analytics" false true false "${analytics_manifest}"
+
+analytics_runner_manifest="$(render -f - <<'EOF'
+workerAnalytics:
+  enabled: true
+cronRunner:
+  enabled: true
+  workerAnalytics:
+    enabled: true
+EOF
+)"
+assert_analytics_flags "kodus-worker-analytics" true false true "${analytics_runner_manifest}"
+assert_analytics_flags "kodus-cron-worker-analytics" false true false "${analytics_runner_manifest}"
+
+analytics_paused_manifest="$(render -f - <<'EOF'
+workerAnalytics:
+  enabled: true
+config:
+  analytics:
+    ingestionDisabled: true
+    ingestionRunOnBoot: false
+    classifierDisabled: true
+EOF
+)"
+assert_analytics_flags "kodus-worker-analytics" true false true "${analytics_paused_manifest}"
 
 echo "cron schedule verification passed"
