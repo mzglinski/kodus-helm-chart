@@ -20,7 +20,7 @@ spec:
         - name: mcp-manager
           image: {{ include "kodus.image" (dict "root" . "component" "mcp-manager") }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["node", "dist/apps/mcp-manager/main.js"]
+          args: ["node", "dist/apps/mcp-manager/main.js"]
           ports:
             - name: http
               containerPort: {{ .Values.mcpManager.port }}

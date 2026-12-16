@@ -20,7 +20,7 @@ spec:
         - name: cron-api
           image: {{ include "kodus.image" (dict "root" . "component" "api") }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["node", "dist/apps/api/main.js"]
+          args: ["node", "dist/apps/api/main.js"]
           ports:
             - name: http
               containerPort: {{ .Values.api.port }}

@@ -27,6 +27,8 @@
   value: {{ .Values.global.observabilityMongoEnabled | quote }}
 - name: API_MCP_MANAGER_DATABASE_ENV
   value: {{ .Values.mcpManager.databaseEnv | quote }}
+- name: API_DATABASE_DISABLE_SSL
+  value: {{ .Values.global.databaseDisableSsl | quote }}
 - name: API_MCP_MANAGER_LOG_LEVEL
   value: {{ .Values.mcpManager.logLevel | quote }}
 - name: API_MCP_MANAGER_PORT

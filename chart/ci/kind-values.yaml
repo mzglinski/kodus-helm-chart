@@ -32,8 +32,22 @@ global:
   logLevel: error
   mcpServerEnabled: true
 
+# Memory limits make the install fail when a workload no longer starts within them.
+api:
+  resources:
+    limits:
+      memory: 1Gi
+
+webhooks:
+  resources:
+    limits:
+      memory: 832Mi
+
 mcpManager:
   mcpProviders: kodusmcp,custom
+  resources:
+    limits:
+      memory: 256Mi
 
 jobs:
   seeds:
