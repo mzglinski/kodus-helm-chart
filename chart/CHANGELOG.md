@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.3](https://github.com/mzglinski/kodus-helm-chart/compare/v0.6.2...v0.6.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **chart:** run hook jobs with /bin/bash ([#135](https://github.com/mzglinski/kodus-helm-chart/issues/135)) ([94eb64d](https://github.com/mzglinski/kodus-helm-chart/commit/94eb64d47bbf4e5ff46dc80d1ca77064884878d0))
+* **deps:** update dependency kodustech/kodus-ai to v2.2.15 ([#129](https://github.com/mzglinski/kodus-helm-chart/issues/129)) ([bc0fa0c](https://github.com/mzglinski/kodus-helm-chart/commit/bc0fa0cb1589257e09e51e39f9e6b35938f9841a))
+
 ## [0.6.2](https://github.com/mzglinski/kodus-helm-chart/compare/v0.6.1...v0.6.2) (2026-12-09)
 
 
