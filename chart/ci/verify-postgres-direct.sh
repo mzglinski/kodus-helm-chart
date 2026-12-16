@@ -41,6 +41,7 @@ new_vars=(
 # Defaults: nothing new is emitted, so the app keeps its own defaults.
 manifest="$(render --set workerAnalytics.enabled=true)"
 assert_values Deployment kodus-mcp-manager exact API_PG_DB_HOST "value:postgres-pooler-rw" "${manifest}"
+assert_values Deployment kodus-mcp-manager exact API_DATABASE_DISABLE_SSL "value:true" "${manifest}"
 for spec in "${pg_workloads[@]}" "Deployment kodus-mcp-manager exact"; do
   # shellcheck disable=SC2086
   set -- ${spec}

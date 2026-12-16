@@ -3,7 +3,13 @@
 
 ## Prerequisites
 
-External PostgreSQL (with pgvector), MongoDB 8.x, and RabbitMQ (with `rabbitmq_delayed_message_exchange` plugin) are required.
+External PostgreSQL (with pgvector), MongoDB 8.x, and RabbitMQ 4.x are required.
+
+### RabbitMQ
+
+Set `consumer_timeout = 7200000` (2 hours) in `rabbitmq.conf`. A code review holds its message until it finishes, which can take up to 1 h 45 min, and the broker default of 30 minutes closes the channel before that.
+
+Images older than `2.2.14` (set through `image.tag`) also need the `rabbitmq_delayed_message_exchange` plugin.
 
 ### PostgreSQL behind PgBouncer
 
@@ -23,6 +29,8 @@ Kodus refuses a BYOK base URL set in the web app when it resolves to a private, 
 ## Resources
 
 The chart does not ship CPU/memory requests or limits — set `<component>.resources` (and `jobs.*.resources` for hook Jobs) for your cluster and workload. Tools such as [KRR](https://github.com/robusta-dev/krr) can help derive starting values from live usage. Requests are required when using HPA resource metrics.
+
+The image entrypoint sets the Node.js heap of the backend workloads (api, worker, worker-analytics, webhooks, mcp-manager, cron runners, and hook Jobs) to 85% of the container memory limit. Without a limit, Node.js picks its own default. To size the heap yourself, set `NODE_OPTIONS=--max-old-space-size=<MB>` in the component's `extraEnv`. Give api and the api cron runner a limit of at least 1Gi: starting them takes about 800 MiB.
 
 ## Secrets
 

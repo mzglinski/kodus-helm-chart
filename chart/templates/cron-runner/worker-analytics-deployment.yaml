@@ -20,7 +20,7 @@ spec:
         - name: cron-worker-analytics
           image: {{ include "kodus.image" (dict "root" . "component" "worker") }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["node", "dist/apps/worker/main.js"]
+          args: ["node", "dist/apps/worker/main.js"]
           env:
             {{- include "kodus.cronRunnerWorkerAnalyticsEnv" . | nindent 12 }}
             {{- include "kodus.extraEnv" (dict "root" . "component" "cron-worker-analytics") }}
