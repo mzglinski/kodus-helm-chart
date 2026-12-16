@@ -24,7 +24,7 @@ spec:
         - name: seeds
           image: {{ include "kodus.image" (dict "root" . "component" "api") }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["/usr/bin/bash", "-ec"]
+          command: ["/bin/bash", "-ec"]
           args:
             - |
               set -euo pipefail
