@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.4](https://github.com/mzglinski/kodus-helm-chart/compare/v0.6.3...v0.6.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **chart:** start workloads through the image entrypoint ([#138](https://github.com/mzglinski/kodus-helm-chart/issues/138)) ([6429c7d](https://github.com/mzglinski/kodus-helm-chart/commit/6429c7d31ce6b782691041920eeb83d857dc78f1))
+
 ## [0.6.3](https://github.com/mzglinski/kodus-helm-chart/compare/v0.6.2...v0.6.3) (2026-12-16)
 
 
